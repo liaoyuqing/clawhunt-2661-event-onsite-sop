@@ -1,0 +1,174 @@
+# 活动现场执行清单（按时间顺序，可勾选）
+# 排序键：seq 连续递增 1..18；anchor 解析成正负分钟偏移后必须单调不减。
+# scripts/verify_sop.py 对「项数 >= 15」「seq 连续」「时间不倒退」「每项都有系统落点」四条做断言。
+meta:
+  sop_id: S1-SOP-005
+  version: v1.0
+  document_date: 2026-11-28
+  anchor_count: 10
+  item_count: 18
+  owner_role: 现场执行负责人
+  data_rule: 签到与现场对接请求必须写入系统；纸质登记只作断网兜底，网络恢复后 24 小时内逐条补录
+items:
+  - seq: 1
+    anchor: T-3
+    time_label: 活动前 3 天
+    phase: pre
+    title: 报名名单冻结并导出到场预期表
+    detail: 从报名模块导出已通过名单，核对人数与场地容量上限 capacity，候补队列按报名时间正序排列并留档。
+    owner: 现场执行负责人
+    system_record: event_registrations（status=approved 快照）
+    done: false
+  - seq: 2
+    anchor: T-3
+    time_label: 活动前 3 天
+    phase: pre
+    title: 候补队列排序与递补规则公示
+    detail: 候补按报名时间正序排队；名额释放时按队首依次递补，每次递补写一条 waitlist_promotion，含原候补位次、递补时间、操作人。
+    owner: 会员运营
+    system_record: waitlist_promotions
+    done: false
+  - seq: 3
+    anchor: T-3
+    time_label: 活动前 3 天
+    phase: pre
+    title: 报名审核抽查 10% 并记录审核结论
+    detail: 对已通过名单随机抽 10%，不足 10 人则全查，核对企业会员状态与报名信息完整性，结论写回 review_note。
+    owner: 会员运营
+    system_record: event_registrations.review_note
+    done: false
+  - seq: 4
+    anchor: T-2
+    time_label: 活动前 2 天
+    phase: pre
+    title: 现场物料与设备点验
+    detail: 签到台设备（平板、扫码枪、备用热点）、指示牌、胸牌、二维码立牌逐项点验，缺件当场补采并记录缺口项。
+    owner: 现场执行负责人
+    system_record: event_assets_checks
+    done: false
+  - seq: 5
+    anchor: T-2
+    time_label: 活动前 2 天
+    phase: pre
+    title: 扫码签到与手动补签双链路联调
+    detail: 用测试账号各走一遍扫码签到与手动补签，确认两条链路都落库并回显签到成功页；失败留工单给系统值班。
+    owner: 现场执行负责人
+    system_record: event_checkins（is_test=true）
+    done: false
+  - seq: 6
+    anchor: T-1
+    time_label: 活动前 1 天
+    phase: pre
+    title: T-1 提醒双渠道发送
+    detail: 对全部已通过名单发送提醒，渠道为站内信与短信；按渠道分别统计成功数与失败数，失败号码转入人工外呼清单。
+    owner: 会员运营
+    system_record: notification_logs（template=event_reminder_t1）
+    done: false
+  - seq: 7
+    anchor: T-1
+    time_label: 活动前 1 天
+    phase: pre
+    title: 候补名单最终确认与满员公示
+    detail: 已通过人数达到 capacity 时，候补队列在活动页公示已满员并按序递补；未满则继续接受报名至活动前 1 天 18:00。
+    owner: 会员运营
+    system_record: event_registrations（waitlist 状态快照）
+    done: false
+  - seq: 8
+    anchor: T-1
+    time_label: 活动前 1 天
+    phase: pre
+    title: 现场分工与签到台排班确认
+    detail: 明确签到台主班、副班、场内引导、拍照素材负责人各 1 人，排班表发到现场群并写进现场排班记录。
+    owner: 现场执行负责人
+    system_record: event_staffing
+    done: false
+  - seq: 9
+    anchor: T0-90min
+    time_label: 活动开始前 90 分钟
+    phase: on_site
+    title: 场地开门与设备开机自检
+    detail: 签到台开机，检查网络（主线路与备用热点）、扫码枪电量、打印机纸量；任一异常按突发情况 E3 处理。
+    owner: 现场执行负责人
+    system_record: event_assets_checks（自检结果）
+    done: false
+  - seq: 10
+    anchor: T0-90min
+    time_label: 活动开始前 90 分钟
+    phase: on_site
+    title: 签到台开台并进入签到页
+    detail: 签到台账号登录签到页，页面顶部显示本场签到中与实时已签到人数；纸质兜底表只放在台下备用。
+    owner: 签到台主班
+    system_record: event_sessions（checkin_opened_at）
+    done: false
+  - seq: 11
+    anchor: T0
+    time_label: 活动开始
+    phase: on_site
+    title: 扫码签到通道就位与入口引导
+    detail: 二维码立牌放到入口动线两侧，主班扫码核对姓名与企业，副班引导分流并维持队列。
+    owner: 签到台主班
+    system_record: event_checkins（method=qr_scan）
+    done: false
+  - seq: 12
+    anchor: T0
+    time_label: 活动开始
+    phase: on_site
+    title: 到场率核对与催场
+    detail: 查看签到页已签到与应到人数，到场率低于 70% 时对未签到名单发一次站内催场提醒，记录催场时间。
+    owner: 现场执行负责人
+    system_record: notification_logs（template=event_nudge）
+    done: false
+  - seq: 13
+    anchor: T0+10min
+    time_label: 活动开始后 10 分钟内
+    phase: on_site
+    title: 迟到与未签到人员手动补签
+    detail: 迟到者在系统内做手动补签 method=manual，必须填迟到原因码与补签操作人，不得只写纸质表。
+    owner: 签到台主班
+    system_record: event_checkins（method=manual 与 caused_by_code）
+    done: false
+  - seq: 14
+    anchor: T0+30min
+    time_label: 活动进行中
+    phase: on_site
+    title: 现场对接请求当场登记
+    detail: 会员现场提出的资源对接请求，当场在系统内新建 match_request 并置 source=on_site，记录提出方、期望对象类型、诉求摘要。
+    owner: 场内引导
+    system_record: match_requests（source=on_site）
+    done: false
+  - seq: 15
+    anchor: T0+30min
+    time_label: 活动进行中
+    phase: on_site
+    title: 拍照与素材收集并登记知情同意
+    detail: 每个环节至少 3 张横构图，人物特写需当场取得口头同意并在素材登记标 consent=true；未同意的镜头不采用。
+    owner: 拍照素材负责人
+    system_record: event_media（consent 字段）
+    done: false
+  - seq: 16
+    anchor: T0+120min
+    time_label: 活动结束后 2 小时
+    phase: post
+    title: 签到通道关闭与人数核对
+    detail: 关闭签到通道 checkin_closed_at，核对系统已签到人数与纸质兜底表差异，逐条解释差异原因，不得直接抹平。
+    owner: 签到台副班
+    system_record: event_sessions（checkin_closed_at）
+    done: false
+  - seq: 17
+    anchor: T+4h
+    time_label: 活动结束后 4 小时
+    phase: post
+    title: 断网期间记录逐条补录
+    detail: 断网兜底产生的纸质记录，在恢复后 24 小时内逐条补录进系统，补录记录标 source=offline_backfill 以便审计。
+    owner: 签到台副班
+    system_record: event_checkins 与 match_requests（source=offline_backfill）
+    done: false
+  - seq: 18
+    anchor: T+1d
+    time_label: 活动结束后次日
+    phase: post
+    title: 现场小结与异常归档
+    detail: 输出本场到场率、补签数、对接请求数、突发情况触发次数，异常项按类型归档进 event_incidents。
+    owner: 现场执行负责人
+    system_record: event_incidents 与 event_summaries
+    done: false
